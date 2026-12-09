@@ -18,9 +18,9 @@ A no-code Salesforce app that tracks regulatory requirements (GDPR, SOX, OSHA, N
 
 ---
 
-## The problem
+## The scenario (fictional)
 
-A mid-size company tracks compliance work in spreadsheets. Deadlines slip, nobody knows who is reviewing what, and when auditors ask for evidence it is scattered across inboxes.
+This project models a fictional mid-size company that tracks compliance work in spreadsheets. Deadlines slip, nobody knows who is reviewing what, and when auditors ask for evidence it is scattered across inboxes.
 
 ## The solution
 
