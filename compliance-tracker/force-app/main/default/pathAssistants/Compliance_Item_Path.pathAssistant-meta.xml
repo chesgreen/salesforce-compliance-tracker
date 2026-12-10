@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathAssistant xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <entityName>Compliance_Item__c</entityName>
+    <fieldName>Status__c</fieldName>
+    <masterLabel>Compliance Item Path</masterLabel>
+    <pathAssistantSteps>
+        <fieldNames>Completed_Date__c</fieldNames>
+        <fieldNames>Evidence_Link__c</fieldNames>
+        <info>&lt;p&gt;Completed date is stamped automatically.&lt;/p&gt;</info>
+        <picklistValueName>Compliant</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Evidence_Link__c</fieldNames>
+        <fieldNames>Notes__c</fieldNames>
+        <info>&lt;p&gt;Gather evidence and save the link here.&lt;/p&gt;</info>
+        <picklistValueName>In Progress</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Notes__c</fieldNames>
+        <info>&lt;p&gt;Record why this item failed and next steps.&lt;/p&gt;</info>
+        <picklistValueName>Non-Compliant</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Due_Date__c</fieldNames>
+        <fieldNames>Risk_Level__c</fieldNames>
+        <fieldNames>Reviewer__c</fieldNames>
+        <info>&lt;p&gt;Confirm the due date, risk level and reviewer.&lt;/p&gt;</info>
+        <picklistValueName>Not Started</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Due_Date__c</fieldNames>
+        <fieldNames>Notes__c</fieldNames>
+        <info>&lt;p&gt;Past due. Note the recovery plan in Notes.&lt;/p&gt;</info>
+        <picklistValueName>Overdue</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Reviewer__c</fieldNames>
+        <fieldNames>Evidence_Link__c</fieldNames>
+        <info>&lt;p&gt;Your reviewer gets a task and a notification.&lt;/p&gt;</info>
+        <picklistValueName>Submitted for Review</picklistValueName>
+    </pathAssistantSteps>
+    <recordTypeName>__MASTER__</recordTypeName>
+</PathAssistant>
