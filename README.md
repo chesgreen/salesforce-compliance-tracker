@@ -206,9 +206,10 @@ The bulk test file is in [`data/compliance-items-bulk-test-50.csv`](data/complia
 | `README.md` | This overview |
 | `screenshots/` | 36 numbered screenshots of the build and tests, plus the video thumbnail |
 | `data/compliance-items-bulk-test-50.csv` | The 50-row file used for the bulk-safety test (test 13) |
+| `compliance-tracker/` | Salesforce DX project with the app's metadata, retrieved from the org with Salesforce CLI: the custom object, fields and validation rules, page and compact layouts, Path, Lightning app and pages, all 4 flows, the custom notification type, the permission set, and the reports and dashboard. `manifest/package.xml` lists every component. |
 
 ## Built with
 
-Salesforce Developer Edition · Flow Builder (record-triggered, scheduled-path and screen flows) · Validation Rules · Path · Lightning App Builder · Permission Sets · Custom Notifications · Salesforce Mobile App · Reports & Dashboards · Data Import Wizard
+Salesforce Developer Edition · Flow Builder (record-triggered, scheduled-path and screen flows) · Validation Rules · Path · Lightning App Builder · Permission Sets · Custom Notifications · Salesforce Mobile App · Reports & Dashboards · Data Import Wizard · Salesforce CLI · VS Code + Salesforce Extension Pack · Git
 
 **Author:** Chester Green · [LinkedIn](https://www.linkedin.com/in/chester-a-green/) · [Demo video](https://youtu.be/Ki7eFLC6tYc)
