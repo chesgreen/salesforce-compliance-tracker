@@ -1,6 +1,6 @@
 # Compliance Tracker — Salesforce Declarative Automation Project
 
-A no-code Salesforce app that tracks regulatory requirements (GDPR, SOX, OSHA, NIST and more), routes evidence to reviewers, escalates high-risk items and flags missed deadlines automatically. Built in a Salesforce Developer Edition org with record-triggered flows, validation rules, a permission set, the Salesforce mobile app and a Lightning dashboard.
+A no-code Salesforce app that tracks regulatory requirements (GDPR, SOX, OSHA, NIST and more), routes evidence to reviewers, escalates high-risk items and flags missed deadlines automatically. Built in a Salesforce Developer Edition org with record-triggered flows, validation rules, a Private sharing model with roles, a sharing rule and permission sets, the Salesforce mobile app and a Lightning dashboard.
 
 ## ▶ Demo video (2:27)
 
@@ -13,8 +13,9 @@ A no-code Salesforce app that tracks regulatory requirements (GDPR, SOX, OSHA, N
 - Review and escalation alerts as tasks, bell notifications and **mobile push notifications**
 - **Duplicate guards** in two flows: resubmitting an item doesn't create a second review request, and re-entering the schedule doesn't create a second reminder
 - Scheduled reminders that cancel themselves when work is finished
-- 18-case test plan, all passed, including a **50-record bulk import with 0 failures**
-- Tested as a standard user on desktop and on iPhone
+- **Least-privilege security model**: Private sharing, a role hierarchy, an owner-based sharing rule and two self-contained permission sets, plus a dashboard that shows each viewer only the records they can see
+- 30 test cases, including a **50-record bulk import with 0 failures** and 12 security tests, one of which **found a sharing design gap** (see [Security & sharing](#security--sharing))
+- Tested as three users on desktop, iPhone and iPad
 
 ---
 
@@ -117,21 +118,76 @@ An admin **screen flow** used to remove the 50 bulk-test records: it finds recor
 
 ---
 
-## Security model
+## Security & sharing
 
-- **Profile:** Standard User (baseline access)
-- **Permission set** `Compliance Tracker User`: Read, Create and Edit on Compliance Items (no Delete), plus access to the Compliance Tracker app
-- **Page layout:** System Tracking fields are read-only for standard users
+The first version used Salesforce's default for a new custom object, **Public Read/Write**, with one permission set that let the reviewer edit any item. Phase 2 replaced that with a least-privilege model built around three people:
 
-Tested by logging in as a standard user: no pencils on System Tracking fields, no Delete or Change Owner buttons, and an attempt to transfer ownership through the Owner field was refused by Salesforce.
+| User | Role | License · Profile | Permission set | Compliance Items |
+| --- | --- | --- | --- | --- |
+| Chester Green (analyst, owns the items) | Compliance Analyst | Salesforce · System Administrator | — | Full access (admin) |
+| Franklin Pierce (manager) | Compliance Manager | Salesforce Platform · Standard Platform User | `Compliance Tracker Manager` | Read, Create, Edit on the analysts' items through the role hierarchy; can transfer; no Delete |
+| Riley Reviewer (reviewer) | Compliance Reviewer | Salesforce · Standard User | `Compliance Tracker User` | Read only |
 
-| Read-only fields as a standard user | Ownership change refused |
+### How access is built up
+
+1. **Org-wide default: Private** (internal and external), with *Grant Access Using Hierarchies* on. A user sees only the items they own, plus what the layers below open up.
+2. **Role hierarchy:** Compliance Manager above Compliance Analyst and Compliance Reviewer. The manager inherits read/write on every item the analysts own.
+3. **Owner-based sharing rule** `Analyst Items Read by Reviewers`: items owned by the Compliance Analyst role are shared **Read Only** with the Compliance Reviewer role.
+4. **Permission sets that carry their own field-level security.** The Standard User profile grants no access to Compliance Items, so the permission set alone decides object access. `Compliance Tracker User` is Read only with read-only FLS on all 12 fields. `Compliance Tracker Manager` (cloned from it, no license restriction so it fits a Platform user) has Read, Create and Edit, with the four flow-maintained fields read-only. Both are self-contained, so they deploy to a new org without depending on profile settings.
+5. **Reports and dashboard:** the Compliance report and dashboard folders are shared with the roles, and **Compliance Health runs as the dashboard viewer**, so every user sees numbers for only the records they can access.
+
+| Role hierarchy | OWD Private |
 | --- | --- |
-| ![Standard user record actions](screenshots/29-standard-user-record-actions.png) | ![Transfer blocked](screenshots/30-standard-user-transfer-blocked.png) |
+| ![Role hierarchy](screenshots/37-role-hierarchy.png) | ![Compliance Item OWD Private](screenshots/38-owd-compliance-item-private.png) |
+
+| Sharing rule: Analyst → Reviewer, Read Only | Dashboard runs as the viewer |
+| --- | --- |
+| ![Sharing rule](screenshots/39-sharing-rule-analyst-to-reviewer.png) | ![View Dashboard As: The dashboard viewer](screenshots/40-dashboard-run-as-viewer.png) |
+
+### Security tests
+
+Each test was run by logging in as the user (desktop), on the reviewer's iPhone, or on the manager's iPad.
+
+| # | Test | Result |
+| --- | --- | --- |
+| 19 | Reviewer can view but not edit | Pass: header shows only Printable View; no pencils on any field |
+| 20 | Reviewer can't create | Pass: no New button on the Compliance Items list |
+| 20a | Path button refused for a read-only user | Pass: *Mark Status as Complete* is visible, but the save fails with "Unable to create/update fields: Status" |
+| 21 | Reviewer closes his own review task on a read-only item | Pass: task ownership is separate from access to the parent record |
+| 22 | Reviewer's dashboard | Pass: "Viewing as Riley Reviewer", every component populated |
+| 23 | Manager's dashboard | Pass: "Viewing as Franklin Pierce", every component populated |
+| 24 | Manager edits an analyst's item | Pass: Last Modified By = manager, Owner unchanged, no pencils on flow-maintained fields |
+| 25 | Manager can create but not delete | Pass: New on the list; no Delete on the record |
+| 25a | Manager can transfer an analyst's item | Pass: full access through the hierarchy includes Change Owner |
+| 25b | Reviewer access after an owner change | **Design gap found** (below) |
+| 26 | Flows still run when the manager submits | Pass: Flow 1 stamps Last Status Change and Flow 2 creates the reviewer's task and push, even though the manager can't edit those fields, because record-triggered flows run in system context |
+| 27 | Manager edits on the iPad app | Pass: same actions (Edit, Change Owner, no Delete) and same record access as on desktop |
+
+| Manager's dashboard | Reviewer's dashboard |
+| --- | --- |
+| ![Viewing as Franklin Pierce](screenshots/41-dashboard-viewing-as-franklin.png) | ![Viewing as Riley Reviewer](screenshots/43-dashboard-viewing-as-riley.png) |
+
+| Manager edits an analyst's item (desktop) | Same edit on the iPad app |
+| --- | --- |
+| ![Manager edits analyst item](screenshots/42-manager-edits-analyst-item.png) | ![iPad manager edit](screenshots/47-ipad-manager-edits-analyst-item.png) |
+
+![Reviewer push after the manager submits for review](screenshots/44-mobile-push-franklin-submitted.png)
+
+### A gap found by testing (25b)
+
+The sharing rule is based on **who owns the item**. When the manager took ownership of an item, it was no longer owned by someone in the Compliance Analyst role, so the reviewer lost Read access straight away. His list dropped from 14 items to 13, and tapping the review notification on his iPhone opened "We couldn't find the record you're trying to access". He still had an open review task for that item. Transferring the item back restored his access.
+
+| Reviewer's iPhone after the transfer | Reviewer's list: 13 items |
+| --- | --- |
+| ![Record not found on mobile](screenshots/45-reviewer-locked-out-after-transfer.png) | ![Reviewer's list after transfer](screenshots/46-riley-list-13-items-after-transfer.png) |
+
+**Planned fix:** **Apex managed sharing** keyed on `Reviewer__c`, so each item is shared with its own reviewer whoever owns it. The share is added when a reviewer is assigned and kept when the owner changes. A quicker declarative patch would be a second sharing rule for items owned by the Manager role, but that gives every reviewer access to every manager-owned item rather than only the reviewer assigned to it.
+
+---
 
 ## Mobile
 
-The same app runs in the Salesforce mobile app: the reviewer signs in on iPhone, receives push notifications from Flow 2, and sees the compact-layout fields in the record header.
+The same app runs in the Salesforce mobile app: the reviewer signs in on iPhone, receives push notifications from Flow 2, and sees the compact-layout fields in the record header. The manager uses the app on an iPad, where the same permissions and sharing apply (test 27).
 
 | Compliance Items on iPhone | Compact layout |
 | --- | --- |
@@ -139,7 +195,7 @@ The same app runs in the Salesforce mobile app: the reviewer signs in on iPhone,
 
 ## Reports and dashboard
 
-Five reports in a shared **Compliance** folder feed the **Compliance Health** dashboard, set as the Compliance Tracker app's Home page:
+Five reports in a shared **Compliance** folder feed the **Compliance Health** dashboard, set as the Compliance Tracker app's Home page. The dashboard runs as the viewer, so each user's numbers follow their own access (see [Security & sharing](#security--sharing)).
 
 | Component | Report |
 | --- | --- |
@@ -159,10 +215,13 @@ Five reports in a shared **Compliance** folder feed the **Compliance Health** da
 - **Duplicate guards (idempotency checks) where testing found duplicates:** Flow 3 V2 checks for an open reminder before creating one, and Flow 2 V3 checks for an open review task before creating a task or sending a notification.
 - **Validation rules before automation**, so flows only act on complete records.
 - **Versioning:** changes go into a new flow version that is tested before activation; the old version stays available for rollback.
+- **Least privilege, opened up in layers:** Private OWD first, then the role hierarchy and a sharing rule to grant exactly the access each role needs.
+- **Permission sets over profiles:** the profiles grant no object access, so access lives in permission sets that include their own field-level security and can be assigned or deployed on their own.
+- **Dynamic dashboard:** reports filtered to "All compliance items" and a dashboard that runs as the viewer, so one dashboard serves every role without showing anyone records they can't open.
 
 ## Testing
 
-All 18 test cases passed (December 2026).
+**Phase 1 (automation):** all 18 test cases passed (December 2026).
 
 | # | Test case | Expected result |
 | --- | --- | --- |
@@ -179,11 +238,13 @@ All 18 test cases passed (December 2026).
 | 11 | Reminder queued | Scheduled entries appear in Time-Based Automations |
 | 12 | Reminder cancelled | Entries disappear when the item is marked Compliant |
 | 13 | Bulk safety | 50 records imported in one job, 0 failures, every flow branch fired |
-| 14 | Permissions | Standard user can't edit system fields, delete, or change owner |
+| 14 | Permissions (Phase 1 model) | Standard user can't edit system fields, delete, or change owner. Superseded by the Phase 2 security tests 19–21 |
 | 15 | No duplicate reminder | Re-entering the conditions keeps one reminder task |
 | 16 | Reminder still created | A new item still gets exactly one reminder |
 | 17 | No duplicate review request | Resubmitting while a review task is open creates no new task and no push |
 | 18 | Fresh review after completion | Once earlier review tasks are completed, resubmitting creates exactly one new task + push |
+
+**Phase 2 (security):** 12 tests (19–27, including 20a, 25a and 25b). 11 passed; 25b found the sharing design gap described above. See [Security tests](#security-tests).
 
 ![Bulk import: 50 processed, 0 failed](screenshots/31-bulk-import-50-records.png)
 
@@ -191,6 +252,7 @@ The bulk test file is in [`data/compliance-items-bulk-test-50.csv`](data/complia
 
 ## What I'd add next
 
+- Apex managed sharing on `Reviewer__c`, so the assigned reviewer keeps access when an item changes owner (fixes test 25b)
 - Fault paths on the notification actions, so a failed alert is logged instead of blocking the user's save
 - Field-level security to make the system fields read-only for everyone, including admins
 - An approval process before an item can be marked Compliant or Non-Compliant
@@ -204,12 +266,12 @@ The bulk test file is in [`data/compliance-items-bulk-test-50.csv`](data/complia
 | Path | What's in it |
 | --- | --- |
 | `README.md` | This overview |
-| `screenshots/` | 36 numbered screenshots of the build and tests, plus the video thumbnail |
+| `screenshots/` | 47 numbered screenshots of the build and tests, plus the video thumbnail |
 | `data/compliance-items-bulk-test-50.csv` | The 50-row file used for the bulk-safety test (test 13) |
-| `compliance-tracker/` | Salesforce DX project with the app's metadata, retrieved from the org with Salesforce CLI: the custom object, fields and validation rules, page and compact layouts, Path, Lightning app and pages, all 4 flows, the custom notification type, the permission set, and the reports and dashboard. `manifest/package.xml` lists every component. |
+| `compliance-tracker/` | Salesforce DX project with the app's metadata, retrieved from the org with Salesforce CLI: the custom object (with its Private sharing model), fields and validation rules, page and compact layouts, Path, Lightning app and pages, all 4 flows, the custom notification type, both permission sets, the three roles, the sharing rule, and the reports and dashboard. `manifest/package.xml` lists every component. |
 
 ## Built with
 
-Salesforce Developer Edition · Flow Builder (record-triggered, scheduled-path and screen flows) · Validation Rules · Path · Lightning App Builder · Permission Sets · Custom Notifications · Salesforce Mobile App · Reports & Dashboards · Data Import Wizard · Salesforce CLI · VS Code + Salesforce Extension Pack · Git
+Salesforce Developer Edition · Flow Builder (record-triggered, scheduled-path and screen flows) · Validation Rules · Path · Lightning App Builder · Roles, Sharing Settings & Sharing Rules · Permission Sets & Field-Level Security · Custom Notifications · Salesforce Mobile App (iPhone and iPad) · Reports & Dynamic Dashboards · Data Import Wizard · Salesforce CLI · VS Code + Salesforce Extension Pack · Git
 
 **Author:** Chester Green · [LinkedIn](https://www.linkedin.com/in/chester-a-green/) · [Demo video](https://youtu.be/Ki7eFLC6tYc)
