@@ -28,7 +28,7 @@
         <value>1</value>
     </params>
     <reportType>CustomEntity$Compliance_Item__c</reportType>
-    <scope>user</scope>
+    <scope>organization</scope>
     <showDetails>true</showDetails>
     <showGrandTotal>true</showGrandTotal>
     <showSubTotals>true</showSubTotals>

@@ -38,6 +38,7 @@
         <name>PathAssistant</name>
     </types>
     <types>
+        <members>Compliance_Tracker_Manager</members>
         <members>Compliance_Tracker_User</members>
         <name>PermissionSet</name>
     </types>
@@ -54,6 +55,16 @@
         <members>Compliance/Open_Items_by_Category_and_Risk_iiY</members>
         <members>Compliance/Overdue_Items_scc</members>
         <name>Report</name>
+    </types>
+    <types>
+        <members>Compliance_Analyst</members>
+        <members>Compliance_Manager</members>
+        <members>Compliance_Reviewer</members>
+        <name>Role</name>
+    </types>
+    <types>
+        <members>Compliance_Item__c</members>
+        <name>SharingRules</name>
     </types>
     <version>68.0</version>
 </Package>

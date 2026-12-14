@@ -5,5 +5,10 @@
         <sharedTo>chesgreen@cunning-raccoon-pumiy3.com</sharedTo>
         <sharedToType>User</sharedToType>
     </folderShares>
+    <folderShares>
+        <accessLevel>View</accessLevel>
+        <sharedTo>Compliance_Manager</sharedTo>
+        <sharedToType>RoleAndSubordinatesInternal</sharedToType>
+    </folderShares>
     <name>Compliance</name>
 </DashboardFolder>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sharingOwnerRules>
+        <fullName>Analyst_Items_Read_by_Reviewers</fullName>
+        <accessLevel>Read</accessLevel>
+        <description>Reviewers can read Compliance Items owned by Compliance Analysts.</description>
+        <label>Analyst Items Read by Reviewers</label>
+        <sharedTo>
+            <role>Compliance_Reviewer</role>
+        </sharedTo>
+        <sharedFrom>
+            <role>Compliance_Analyst</role>
+        </sharedFrom>
+    </sharingOwnerRules>
+</SharingRules>
