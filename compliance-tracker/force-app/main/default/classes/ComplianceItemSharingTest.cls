@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.MethodNamingConventions, PMD.ApexUnitTestClassShouldHaveRunAs') // scenario_expectedResult test names; runAs only where user context is under test
 @IsTest
 private class ComplianceItemSharingTest {
 

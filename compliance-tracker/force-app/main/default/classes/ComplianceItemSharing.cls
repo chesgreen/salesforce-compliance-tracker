@@ -9,10 +9,38 @@ public without sharing class ComplianceItemSharing {
     public static final String REVIEWER_ROW_CAUSE =
         Schema.Compliance_Item__Share.RowCause.Reviewer_Access__c;
 
+    /**
+     * Single entry point for ComplianceItemTrigger; routes each trigger event to its handler.
+     * @param operation the trigger event (Trigger.operationType)
+     * @param newItems the new versions of the records (Trigger.new)
+     * @param oldMap the old versions by Id (Trigger.oldMap); null on insert
+     */
+    public static void handleTrigger(System.TriggerOperation operation,
+                                     List<Compliance_Item__c> newItems,
+                                     Map<Id, Compliance_Item__c> oldMap) {
+        switch on operation {
+            when AFTER_INSERT {
+                handleAfterInsert(newItems);
+            }
+            when AFTER_UPDATE {
+                handleAfterUpdate(newItems, oldMap);
+            }
+        }
+    }
+
+    /**
+     * Creates the Reviewer Access share for newly inserted items.
+     * @param newItems the inserted items
+     */
     public static void handleAfterInsert(List<Compliance_Item__c> newItems) {
         syncReviewerShares(newItems);
     }
 
+    /**
+     * Rebuilds shares only for items whose Reviewer or Owner changed.
+     * @param newItems the updated items
+     * @param oldMap the items before the update, by Id
+     */
     public static void handleAfterUpdate(List<Compliance_Item__c> newItems,
                                          Map<Id, Compliance_Item__c> oldMap) {
         List<Compliance_Item__c> changed = new List<Compliance_Item__c>();
@@ -27,7 +55,12 @@ public without sharing class ComplianceItemSharing {
         }
     }
 
-    /** Rebuilds the Reviewer Access share for each item. Bulk-safe: 1 query, 1 delete, 1 insert. */
+    /**
+     * Rebuilds the Reviewer Access share for each item. Bulk-safe: 1 query, 1 delete, 1 insert.
+     * Failed shares are logged rather than thrown, so the user's save is never rolled back.
+     * @param items the items whose reviewer shares should be rebuilt
+     */
+    @SuppressWarnings('PMD.AvoidDebugStatements') // deliberate: only failure report until real logging is added
     public static void syncReviewerShares(List<Compliance_Item__c> items) {
         Set<Id> itemIds = new Map<Id, Compliance_Item__c>(items).keySet();
 
