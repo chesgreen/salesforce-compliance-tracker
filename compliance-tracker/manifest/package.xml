@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
+        <members>ComplianceItemSharing</members>
+        <members>ComplianceItemSharingTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>ComplianceItemTrigger</members>
+        <name>ApexTrigger</name>
+    </types>
+    <types>
         <members>Compliance_Tracker</members>
         <name>CustomApplication</name>
     </types>
@@ -61,6 +70,10 @@
         <members>Compliance_Manager</members>
         <members>Compliance_Reviewer</members>
         <name>Role</name>
+    </types>
+    <types>
+        <members>Compliance_Item__c.Reviewer_Access__c</members>
+        <name>SharingReason</name>
     </types>
     <types>
         <members>Compliance_Item__c</members>
