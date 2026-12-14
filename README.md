@@ -14,7 +14,7 @@ A Salesforce app that tracks regulatory requirements (GDPR, SOX, OSHA, NIST and 
 - **Duplicate guards** in two flows: resubmitting an item doesn't create a second review request, and re-entering the schedule doesn't create a second reminder
 - Scheduled reminders that cancel themselves when work is finished
 - **Least-privilege security model**: Private sharing, a role hierarchy, an owner-based sharing rule and two self-contained permission sets, plus a dashboard that shows each viewer only the records they can see
-- **Apex managed sharing** that keeps each item shared with its assigned reviewer, whoever owns it, with a bulkified trigger handler and **8 unit tests at 100% coverage**
+- **Apex managed sharing** that keeps each item shared with its assigned reviewer, whoever owns it, with a bulkified trigger handler, **8 unit tests at 100% coverage** and a **clean Salesforce Code Analyzer scan (0 violations)**
 - 31 test cases, including a **50-record bulk import with 0 failures** and 13 security tests. One of them **found a sharing design gap**, and a re-test confirmed the Apex fix (see [Security & sharing](#security--sharing))
 - Tested as three users on desktop, iPhone and iPad
 
@@ -187,7 +187,7 @@ The sharing rule is based on **who owns the item**. When the manager took owners
 **The fix: Apex managed sharing keyed on `Reviewer__c`.** Each item is shared with its own reviewer, whoever owns it:
 
 - An **Apex sharing reason**, `Reviewer Access` (`Reviewer_Access__c`), marks these shares. Unlike manual shares, shares with an Apex sharing reason are kept when the record changes owner.
-- `ComplianceItemTrigger` (after insert, after update) is a thin trigger that hands the records to the `ComplianceItemSharing` class.
+- `ComplianceItemTrigger` (after insert, after update) is a one-line trigger: it passes `Trigger.operationType` and the records to `ComplianceItemSharing.handleTrigger`, which routes each event with `switch on`.
 - On insert, and whenever the Reviewer or the Owner changes, the class removes the item's old Reviewer Access shares and adds one **Read** share for the current reviewer. It skips items where the reviewer is also the owner, because Salesforce doesn't allow sharing a record with its own owner.
 - It is **bulkified**: one query and one delete for the whole batch, then one partial-success insert (`Database.insert(shares, false)`), so 200 records cost the same number of statements as one.
 - The class runs `without sharing` because it maintains share records for whoever saves the item, including users who can't share the record themselves. It only touches its own Reviewer Access rows.
@@ -240,7 +240,7 @@ Five reports in a shared **Compliance** folder feed the **Compliance Health** da
 - **Least privilege, opened up in layers:** Private OWD first, then the role hierarchy and a sharing rule to grant exactly the access each role needs.
 - **Permission sets over profiles:** the profiles grant no object access, so access lives in permission sets that include their own field-level security and can be assigned or deployed on their own.
 - **Dynamic dashboard:** reports filtered to "All compliance items" and a dashboard that runs as the viewer, so one dashboard serves every role without showing anyone records they can't open.
-- **Code only where configuration falls short:** declarative sharing can't share a record with the user named in one of its fields, so that one rule is in Apex. The trigger stays thin, the logic is in a bulkified handler class, and the fix shipped with unit tests at 100% coverage.
+- **Code only where configuration falls short:** declarative sharing can't share a record with the user named in one of its fields, so that one rule is in Apex. The trigger stays thin, the logic is in a bulkified handler class, and the fix shipped with unit tests at 100% coverage and a clean static-analysis scan.
 
 ## Testing
 
@@ -271,6 +271,10 @@ Five reports in a shared **Compliance** folder feed the **Compliance Health** da
 
 **Apex unit tests:** `ComplianceItemSharingTest`, 8 of 8 passed, 100% coverage of `ComplianceItemSharing` and `ComplianceItemTrigger`.
 
+**Static analysis:** Salesforce Code Analyzer with its Recommended rules (PMD, CPD and regex engines) on the class, the test class and the trigger. The first scan raised 20 Moderate and Low findings and no security findings. The trigger now makes a single hand-off call, and every public method has ApexDoc. The remaining findings are deliberate choices, suppressed in the code with the reason next to them: `scenario_expectedResult` test method names, `System.runAs` only in the test where the user's access is what's being tested, the debug line that reports failed shares, and the trigger's one hand-off call (PMD flags any statement in a trigger). Rescan: **0 violations**, and the 8 tests still pass at 100% coverage.
+
+![Code Analyzer: 0 violations](screenshots/51-code-analyzer-clean-scan.png)
+
 ![Bulk import: 50 processed, 0 failed](screenshots/31-bulk-import-50-records.png)
 
 The bulk test file is in [`data/compliance-items-bulk-test-50.csv`](data/compliance-items-bulk-test-50.csv).
@@ -290,12 +294,12 @@ The bulk test file is in [`data/compliance-items-bulk-test-50.csv`](data/complia
 | Path | What's in it |
 | --- | --- |
 | `README.md` | This overview |
-| `screenshots/` | 50 numbered screenshots of the build and tests, plus the video thumbnail |
+| `screenshots/` | 51 numbered screenshots of the build and tests, plus the video thumbnail |
 | `data/compliance-items-bulk-test-50.csv` | The 50-row file used for the bulk-safety test (test 13) |
 | `compliance-tracker/` | Salesforce DX project with the app's metadata, retrieved from the org with Salesforce CLI: the custom object (with its Private sharing model and the `Reviewer_Access__c` Apex sharing reason), fields and validation rules, page and compact layouts, Path, Lightning app and pages, all 4 flows, the custom notification type, both permission sets, the three roles, the sharing rule, the reports and dashboard, and the Apex code (`ComplianceItemSharing`, `ComplianceItemSharingTest`, `ComplianceItemTrigger`). `scripts/apex/backfill-reviewer-shares.apex` is the one-off back-fill script. `manifest/package.xml` lists every component. |
 
 ## Built with
 
-Salesforce Developer Edition · Flow Builder (record-triggered, scheduled-path and screen flows) · Validation Rules · Path · Lightning App Builder · Roles, Sharing Settings & Sharing Rules · Permission Sets & Field-Level Security · Apex (triggers, managed sharing, unit tests) · Custom Notifications · Salesforce Mobile App (iPhone and iPad) · Reports & Dynamic Dashboards · Data Import Wizard · Salesforce CLI · VS Code + Salesforce Extension Pack · Git
+Salesforce Developer Edition · Flow Builder (record-triggered, scheduled-path and screen flows) · Validation Rules · Path · Lightning App Builder · Roles, Sharing Settings & Sharing Rules · Permission Sets & Field-Level Security · Apex (triggers, managed sharing, unit tests) · Custom Notifications · Salesforce Mobile App (iPhone and iPad) · Reports & Dynamic Dashboards · Data Import Wizard · Salesforce CLI · Salesforce Code Analyzer (PMD) · VS Code + Salesforce Extension Pack · Git
 
 **Author:** Chester Green · [LinkedIn](https://www.linkedin.com/in/chester-a-green/) · [Demo video](https://youtu.be/Ki7eFLC6tYc)
