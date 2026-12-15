@@ -4,6 +4,10 @@
         <application>Compliance_Tracker</application>
         <visible>true</visible>
     </applicationVisibilities>
+    <classAccesses>
+        <apexClass>ComplianceItemService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <fieldPermissions>
         <editable>false</editable>
         <field>Compliance_Item__c.Category__c</field>

@@ -4,6 +4,10 @@
         <application>Compliance_Tracker</application>
         <visible>true</visible>
     </applicationVisibilities>
+    <classAccesses>
+        <apexClass>ComplianceItemService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <description>Compliance managers: Read, Create and Edit on Compliance Items, plus the Compliance Tracker app.</description>
     <fieldPermissions>
         <editable>true</editable>
