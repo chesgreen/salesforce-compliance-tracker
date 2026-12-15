@@ -1,0 +1,6 @@
+# Salesforce Code Analyzer settings for this project.
+# ESLint: use Code Analyzer's built-in JavaScript + LWC rules.
+# The project's eslint.config.js needs `npm install` (node_modules), which this repo doesn't use.
+engines:
+  eslint:
+    auto_discover_eslint_config: false

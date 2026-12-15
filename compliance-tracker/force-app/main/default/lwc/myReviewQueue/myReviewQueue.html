@@ -1,0 +1,65 @@
+<template>
+    <lightning-card title={cardTitle} icon-name="standard:task">
+        <div class="slds-var-p-horizontal_medium">
+            <template lwc:if={isLoading}>
+                <div class="slds-is-relative slds-var-p-around_large">
+                    <lightning-spinner alternative-text="Loading your reviews" size="small"></lightning-spinner>
+                </div>
+            </template>
+            <template lwc:elseif={errorText}>
+                <p class="slds-text-color_error">{errorText}</p>
+            </template>
+            <template lwc:elseif={hasRows}>
+                <table class="slds-table slds-table_cell-buffer slds-table_bordered" aria-label="My open review tasks">
+                    <thead>
+                        <tr class="slds-line-height_reset">
+                            <th scope="col"><div class="slds-truncate" title="Compliance item">Compliance item</div></th>
+                            <th scope="col"><div class="slds-truncate" title="Risk">Risk</div></th>
+                            <th scope="col"><div class="slds-truncate" title="Status">Status</div></th>
+                            <th scope="col"><div class="slds-truncate" title="Review due">Review due</div></th>
+                            <th scope="col"><span class="slds-assistive-text">Action</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={displayRows} for:item="row">
+                            <tr key={row.taskId}>
+                                <td>
+                                    <template lwc:if={row.canOpenItem}>
+                                        <a href="#" data-item-id={row.itemId} onclick={handleOpenItem}>{row.itemName}</a>
+                                    </template>
+                                    <template lwc:else>
+                                        <span class="slds-text-color_weak">No access to this item</span>
+                                    </template>
+                                </td>
+                                <td>
+                                    <template lwc:if={row.riskLevel}>
+                                        <span class={row.riskBadgeClass}>{row.riskLevel}</span>
+                                    </template>
+                                </td>
+                                <td>{row.status}</td>
+                                <td>
+                                    <lightning-formatted-date-time value={row.taskDueDate} time-zone="UTC"></lightning-formatted-date-time>
+                                    <template lwc:if={row.isOverdue}>
+                                        <span class="slds-text-color_error slds-var-m-left_x-small">Overdue</span>
+                                    </template>
+                                </td>
+                                <td class="slds-text-align_right">
+                                    <lightning-button
+                                        label="Mark reviewed"
+                                        variant="brand-outline"
+                                        data-task-id={row.taskId}
+                                        disabled={row.isSaving}
+                                        onclick={handleMarkReviewed}
+                                    ></lightning-button>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </template>
+            <template lwc:else>
+                <p class="slds-text-color_weak">No open review tasks. You're all caught up.</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

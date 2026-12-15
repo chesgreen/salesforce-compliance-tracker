@@ -45,6 +45,10 @@
         <name>Layout</name>
     </types>
     <types>
+        <members>myReviewQueue</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <types>
         <members>Compliance_Item_Path</members>
         <name>PathAssistant</name>
     </types>
