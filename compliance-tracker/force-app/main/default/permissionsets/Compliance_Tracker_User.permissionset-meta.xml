@@ -8,6 +8,10 @@
         <apexClass>ComplianceItemService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <externalCredentialPrincipalAccesses>
+        <enabled>true</enabled>
+        <externalCredentialPrincipal>Federal_Register_No_Auth-FederalRegisterPublic</externalCredentialPrincipal>
+    </externalCredentialPrincipalAccesses>
     <fieldPermissions>
         <editable>false</editable>
         <field>Compliance_Item__c.Category__c</field>

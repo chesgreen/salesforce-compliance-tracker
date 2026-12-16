@@ -85,5 +85,13 @@
         <members>Compliance_Item__c</members>
         <name>SharingRules</name>
     </types>
+    <types>
+        <members>Federal_Register_No_Auth</members>
+        <name>ExternalCredential</name>
+    </types>
+    <types>
+        <members>Federal_Register</members>
+        <name>NamedCredential</name>
+    </types>
     <version>68.0</version>
 </Package>
