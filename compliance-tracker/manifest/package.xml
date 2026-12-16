@@ -48,6 +48,7 @@
     </types>
     <types>
         <members>myReviewQueue</members>
+        <members>regulationUpdates</members>
         <name>LightningComponentBundle</name>
     </types>
     <types>

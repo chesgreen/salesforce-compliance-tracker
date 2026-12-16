@@ -8,6 +8,10 @@
         <apexClass>ComplianceItemService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>FederalRegisterService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <externalCredentialPrincipalAccesses>
         <enabled>true</enabled>
         <externalCredentialPrincipal>Federal_Register_No_Auth-FederalRegisterPublic</externalCredentialPrincipal>

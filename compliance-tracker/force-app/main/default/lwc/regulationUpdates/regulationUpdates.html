@@ -1,0 +1,51 @@
+<template>
+    <lightning-card title={cardTitle} icon-name="standard:knowledge">
+        <div class="slds-p-horizontal_medium">
+            <template lwc:if={regulation}>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_small">
+                    Newest Federal Register documents matching "{regulation}"
+                </p>
+            </template>
+
+            <template lwc:if={isLoading}>
+                <div class="slds-is-relative slds-p-around_large">
+                    <lightning-spinner alternative-text="Loading regulation updates" size="small"></lightning-spinner>
+                </div>
+            </template>
+            <template lwc:elseif={error}>
+                <p class="slds-text-color_error">{error}</p>
+            </template>
+            <template lwc:elseif={hasUpdates}>
+                <ul class="slds-has-dividers_bottom-space">
+                    <template for:each={updates} for:item="doc">
+                        <li key={doc.documentNumber} class="slds-item">
+                            <template lwc:if={doc.url}>
+                                <a href={doc.url} target="_blank" rel="noopener noreferrer" class="slds-text-heading_small">{doc.title}</a>
+                            </template>
+                            <template lwc:else>
+                                <span class="slds-text-heading_small">{doc.title}</span>
+                            </template>
+                            <p class="slds-text-body_small slds-text-color_weak slds-m-top_xx-small">
+                                <span>{doc.documentType}</span>
+                                <span class="slds-m-horizontal_xx-small">·</span>
+                                <lightning-formatted-date-time value={doc.publicationDate} year="numeric" month="short" day="numeric" time-zone="UTC"></lightning-formatted-date-time>
+                                <span class="slds-m-horizontal_xx-small">·</span>
+                                <span>{doc.agencies}</span>
+                            </p>
+                            <template lwc:if={doc.summary}>
+                                <p class="slds-m-top_xx-small">{doc.summary}</p>
+                            </template>
+                        </li>
+                    </template>
+                </ul>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-top_small">Source: Federal Register API (federalregister.gov)</p>
+            </template>
+            <template lwc:elseif={noRegulation}>
+                <p>Add a Regulation to this item to see related Federal Register documents.</p>
+            </template>
+            <template lwc:else>
+                <p>No Federal Register documents found for this regulation.</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

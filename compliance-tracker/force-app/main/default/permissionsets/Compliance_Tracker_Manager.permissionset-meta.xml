@@ -8,6 +8,10 @@
         <apexClass>ComplianceItemService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>FederalRegisterService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <description>Compliance managers: Read, Create and Edit on Compliance Items, plus the Compliance Tracker app.</description>
     <externalCredentialPrincipalAccesses>
         <enabled>true</enabled>

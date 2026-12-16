@@ -180,6 +180,12 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>regulationUpdates</componentName>
+                <identifier>c_regulationUpdates</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>label</name>
                     <value>Tabs</value>
