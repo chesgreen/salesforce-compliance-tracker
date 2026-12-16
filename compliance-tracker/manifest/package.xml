@@ -5,6 +5,8 @@
         <members>ComplianceItemServiceTest</members>
         <members>ComplianceItemSharing</members>
         <members>ComplianceItemSharingTest</members>
+        <members>FederalRegisterService</members>
+        <members>FederalRegisterServiceTest</members>
         <name>ApexClass</name>
     </types>
     <types>
@@ -55,6 +57,7 @@
     <types>
         <members>Compliance_Tracker_Manager</members>
         <members>Compliance_Tracker_User</members>
+        <members>Federal_Register_Callout</members>
         <name>PermissionSet</name>
     </types>
         <types>
