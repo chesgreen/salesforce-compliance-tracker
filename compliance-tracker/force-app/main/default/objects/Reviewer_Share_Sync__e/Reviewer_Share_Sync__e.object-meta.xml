@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Published when a Compliance Item&apos;s reviewer or owner changes; a subscriber trigger rebuilds the reviewer&apos;s Apex managed share.</description>
+    <eventType>HighVolume</eventType>
+    <label>Reviewer Share Sync</label>
+    <pluralLabel>Reviewer Share Syncs</pluralLabel>
+    <publishBehavior>PublishAfterCommit</publishBehavior>
+</CustomObject>

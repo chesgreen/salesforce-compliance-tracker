@@ -44,6 +44,7 @@ private class ComplianceItemServiceTest {
             newTask('Call the vendor', reviewer.Id, itemA.Id, 1),
             newTask(REVIEW_SUBJECT + 'Hidden', outsider.Id, hidden.Id, 5)
         };
+        Test.getEventBus().deliver(); // run the share-sync event trigger for the setup items
     }
 
     // ---------- getMyOpenReviews ----------

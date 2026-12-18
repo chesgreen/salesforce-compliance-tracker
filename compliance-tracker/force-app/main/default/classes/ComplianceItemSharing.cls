@@ -33,7 +33,7 @@ public without sharing class ComplianceItemSharing {
      * @param newItems the inserted items
      */
     public static void handleAfterInsert(List<Compliance_Item__c> newItems) {
-        syncReviewerShares(newItems);
+        publishShareSync(newItems);
     }
 
     /**
@@ -51,7 +51,7 @@ public without sharing class ComplianceItemSharing {
             }
         }
         if (!changed.isEmpty()) {
-            syncReviewerShares(changed);
+            publishShareSync(changed);
         }
     }
 
@@ -90,5 +90,43 @@ public without sharing class ComplianceItemSharing {
                 }
             }
         }
+    }
+    
+    /**
+     * @description Publishes one Reviewer_Share_Sync__e event per item. The event
+     * trigger rebuilds the shares as the Automated Process user, because only users
+     * with Modify All Data can create Apex managed shares (test 38).
+     * @param items Compliance Items whose reviewer share must be rebuilt
+     */
+    @SuppressWarnings('PMD.AvoidDebugStatements')
+    public static void publishShareSync(List<Compliance_Item__c> items) {
+        List<Reviewer_Share_Sync__e> events = new List<Reviewer_Share_Sync__e>();
+        for (Compliance_Item__c item : items) {
+            events.add(new Reviewer_Share_Sync__e(Item_Id__c = item.Id));
+        }
+        for (Database.SaveResult result : EventBus.publish(events)) {
+            if (!result.isSuccess()) {
+                System.debug(LoggingLevel.WARN, 'Reviewer share sync event not published: ' + result.getErrors());
+            }
+        }
+    }
+
+    /**
+     * @description Subscriber side: re-reads the items named in the events and
+     * rebuilds their reviewer shares. Safe to run more than once for the same item.
+     * @param syncEvents Reviewer_Share_Sync__e events delivered to the trigger
+     */
+    public static void handleShareSyncEvents(List<Reviewer_Share_Sync__e> syncEvents) {
+        Set<Id> itemIds = new Set<Id>();
+        for (Reviewer_Share_Sync__e syncEvent : syncEvents) {
+            if (String.isNotBlank(syncEvent.Item_Id__c)) {
+                itemIds.add(Id.valueOf(syncEvent.Item_Id__c));
+            }
+        }
+        syncReviewerShares([
+            SELECT Id, OwnerId, Reviewer__c
+            FROM Compliance_Item__c
+            WHERE Id IN :itemIds
+        ]);
     }
 }

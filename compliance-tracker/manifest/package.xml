@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
+        <members>ComplianceItemRestResource</members>
+        <members>ComplianceItemRestResourceTest</members>
         <members>ComplianceItemService</members>
         <members>ComplianceItemServiceTest</members>
         <members>ComplianceItemSharing</members>
@@ -11,6 +13,7 @@
     </types>
     <types>
         <members>ComplianceItemTrigger</members>
+        <members>ReviewerShareSyncTrigger</members>
         <name>ApexTrigger</name>
     </types>
     <types>
@@ -23,6 +26,7 @@
     </types>
     <types>
         <members>Compliance_Item__c</members>
+        <members>Reviewer_Share_Sync__e</members>
         <name>CustomObject</name>
     </types>
     <types>
