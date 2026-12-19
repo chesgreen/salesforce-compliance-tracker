@@ -5,6 +5,10 @@
         <visible>true</visible>
     </applicationVisibilities>
     <classAccesses>
+        <apexClass>ComplianceItemRestResource</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>    
+    <classAccesses>
         <apexClass>ComplianceItemService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
